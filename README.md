@@ -1,7 +1,7 @@
 ﻿# 🎧 Bluetooth Dongle Fix (BTFix)
 
 <p align="center">
-  <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/actions"><img src="https://img.shields.io/badge/tests-93%2F93%20passing-brightgreen?style=flat-square&logo=github-actions" alt="Tests Status"></a>
+  <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/actions"><img src="https://img.shields.io/badge/tests-95%2F95%20passing-brightgreen?style=flat-square&logo=github-actions" alt="Tests Status"></a>
   <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License MIT"></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square&logo=windows" alt="Platform Windows">
   <img src="https://img.shields.io/badge/powershell-5.1%20%7C%207%2B-5391FE?style=flat-square&logo=powershell" alt="PowerShell">
@@ -11,7 +11,7 @@
 
 <p align="center">
   <b>Diagnose, benchmark, and repair USB Bluetooth adapters that Windows refuses to start</b><br>
-  Resolves the classic <b>Code 31 (CM_PROB_FAILED_ADD)</b> conflict, isolates weak motherboard radios, scores hardware with the <b>Superiority Engine</b>, enforces <b>Hi-Fi Stereo (Anti-HandsFree)</b>, and monitors real-time <b>GATT/BLE battery percentages</b>.
+  Resolves the classic <b>Code 31 (CM_PROB_FAILED_ADD)</b> conflict, isolates weak motherboard radios, scores hardware with the <b>Adapter Health &amp; Radio Scoring</b> module, enforces <b>Hi-Fi Stereo (Anti-HandsFree)</b>, and monitors real-time <b>GATT/BLE battery percentages</b>.
 </p>
 
 ---
@@ -25,15 +25,15 @@ Open **PowerShell** and paste this single command:
 irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/main/install.ps1 | iex
 ```
 
-### Option B: Windows Package Manager (winget)
+### Option B: Local Winget Manifest
 ```cmd
-winget install BTFix.BTFix
+winget install --manifest dist\winget
 ```
+*(Manifests live in `dist/winget/` for local installation; not yet published to `microsoft/winget-pkgs`.)*
 
-### Option C: Scoop Package Manager
+### Option C: Local Scoop Manifest
 ```powershell
-scoop bucket add btfix https://github.com/Saman-ghorayshi/bluetooth-dongle-fix
-scoop install btfix
+scoop install .\dist\scoop\btfix.json
 ```
 
 > **What this does:**
@@ -69,7 +69,7 @@ irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/v2.1.
 BTFix includes a native Fluent dark-mode graphical user interface built on Windows Presentation Framework (WPF XAML) with **zero external packages or runtime installations**.
 
 <p align="center">
-  <img src="docs/assets/gui-mockup.svg" alt="BTFix Graphical User Interface Mockup" width="100%">
+  <img src="docs/assets/gui-real.png" alt="BTFix Graphical User Interface on Windows 11" width="100%">
 </p>
 
 * Launch via Desktop Shortcut or run `BTFix-GUI.bat`.
@@ -78,7 +78,7 @@ BTFix includes a native Fluent dark-mode graphical user interface built on Windo
 
 ---
 
-## ⚡ Viral Features: Hi-Fi Audio, Battery & Low-Latency Gaming
+## Audio, Battery & Hardware Features
 
 ### 1. 🛡️ Anti-HandsFree Telephony Hi-Fi Enforcer (`-Mode HandsFree`)
 * **The Problem**: Whenever voice communication apps (Discord, Zoom, Microsoft Teams, Slack, game voice chat) start, Windows abruptly downgrades Bluetooth audio from crystal-clear 44.1/48kHz Stereo down to robotic 8kHz/16kHz Mono.
@@ -163,9 +163,9 @@ Windows has a strict single-active-host Bluetooth architecture. When you plug an
 
 ---
 
-## 🏆 The Superiority Benchmark Engine
+## Adapter Health & Radio Scoring
 
-Not all Bluetooth radios are equal. When multiple adapters exist, BTFix's **Superiority Benchmark Engine** inspects the hardware properties and calculates a composite score out of 100:
+Not all Bluetooth radios are equal. When multiple adapters exist, BTFix's radio scoring module inspects the hardware properties and calculates a composite score out of 100:
 
 | Metric | Inspection Method | Impact on Score |
 | :--- | :--- | :--- |
@@ -292,7 +292,11 @@ BTFix offers a full-featured CLI for power users, sysadmins, and automation scri
 BTFix includes an automated mock test suite covering all diagnosis states, problem codes, backups, and superiority rankings:
 
 ```powershell
+# Full suite (incl. live OS/hardware CLI routing + tray self-test):
 powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
+
+# Fast mocked-only unit tests (<10s, skips live CLI/tray probes):
+powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1 -Fast
 ```
 
 ```
@@ -317,8 +321,12 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
 == bluetooth le audio and auracast stack [6 PASS]
 == usb port topology and rf interference [4 PASS]
 == system tray sentry daemon     [2 PASS]
+== wifi coexistence and spectrum collision [6 PASS]
+== signal quality and rssi meter [2 PASS]
+== dual-boot linux bluez pairing key sync [3 PASS]
+== installer safety           [2 PASS]
 ------------------------------------------------------------
-passed: 82   failed: 0
+passed: 95   failed: 0
 ```
 
 ---

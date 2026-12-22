@@ -6,8 +6,8 @@
         irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/main/install.ps1 | iex
 .PARAMETER InstallDir
     Target directory (default: %LOCALAPPDATA%\BTFix)
-.PARAMETER LaunchGui
-    Launch the graphical interface immediately after installation.
+.PARAMETER NoGui
+    Do not launch the graphical interface automatically after installation.
 .PARAMETER NoShortcut
     Do not create Desktop or Start Menu shortcuts.
 .PARAMETER Uninstall
@@ -133,58 +133,79 @@ $filesToDownload = @(
 $wc = New-Object System.Net.WebClient
 $wc.Headers.Add('User-Agent', 'BTFix-Installer')
 
-foreach ($rel in $filesToDownload) {
-    $remoteUrl = "$repoBase/$rel"
-    $localFile = Join-Path $InstallDir ($rel.Replace('/', '\'))
-    $targetFolder = Split-Path -Parent $localFile
-    if (-not (Test-Path -LiteralPath $targetFolder)) {
-        New-Item -ItemType Directory -Path $targetFolder -Force | Out-Null
-    }
+# Download everything into an isolated temp staging directory so a failed
+# download never leaves a mixed half-old / half-new installation on disk.
+$stageDir = Join-Path $env:TEMP ("btfix-stage-" + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $stageDir -Force | Out-Null
+$failedFiles = @()
 
-    Write-Host "  -> Fetching $rel..." -ForegroundColor DarkGray
-    try {
-        $wc.DownloadFile($remoteUrl, $localFile)
-    } catch {
-        Write-Host "Warning: Could not download $rel from GitHub ($($_.Exception.Message))." -ForegroundColor Yellow
-    }
-}
-
-# A partial install leaves shortcuts and PATH entries pointing at missing
-# files - refuse to finish when anything core is missing.
-$missing = @($filesToDownload | Where-Object { -not (Test-Path -LiteralPath (Join-Path $InstallDir ($_ -replace '/', '\'))) })
-if ($missing.Count -gt 0) {
-    Write-Host "Installation FAILED: these files could not be downloaded: $($missing -join ', ')" -ForegroundColor Red
-    Write-Host "Check your internet connection (and that branch '$Branch' exists), then re-run the installer." -ForegroundColor Red
-    exit 1
-}
-
-# Verify the downloaded files against the release's own hash manifest when
-# one exists (tagged releases ship file-hashes.json). A mismatch means the
-# download is not what the release shipped - refuse to finish.
 try {
-    $remoteManifest = Join-Path $env:TEMP ("btfix-manifest-" + [guid]::NewGuid().ToString('N') + ".json")
-    $wc.DownloadFile("$repoBase/file-hashes.json", $remoteManifest)
-    $manifest = Get-Content -LiteralPath $remoteManifest -Raw | ConvertFrom-Json
-    $bad = @()
-    foreach ($prop in $manifest.PSObject.Properties) {
-        $localFile = Join-Path $InstallDir ($prop.Name.Replace('/', '\'))
-        if (Test-Path -LiteralPath $localFile) {
-            if ((Get-FileHash -LiteralPath $localFile -Algorithm SHA256).Hash -ne $prop.Value) {
-                $bad += $prop.Name
-            }
-        } else {
-            $bad += "$($prop.Name) (missing)"
+    foreach ($rel in $filesToDownload) {
+        $remoteUrl = "$repoBase/$rel"
+        $stagedFile = Join-Path $stageDir ($rel.Replace('/', '\'))
+        $targetFolder = Split-Path -Parent $stagedFile
+        if (-not (Test-Path -LiteralPath $targetFolder)) {
+            New-Item -ItemType Directory -Path $targetFolder -Force | Out-Null
+        }
+
+        Write-Host "  -> Fetching $rel..." -ForegroundColor DarkGray
+        try {
+            $wc.DownloadFile($remoteUrl, $stagedFile)
+        } catch {
+            Write-Host "Warning: Could not download $rel from GitHub ($($_.Exception.Message))." -ForegroundColor Yellow
+            $failedFiles += $rel
         }
     }
-    Remove-Item -LiteralPath $remoteManifest -Force -ErrorAction SilentlyContinue
-    if ($bad.Count -gt 0) {
-        Write-Host "Installation FAILED: integrity check failed for: $($bad -join ', ')" -ForegroundColor Red
-        Write-Host 'The downloaded files do not match the release manifest. Do not run them; re-download or pin a release with -Version.' -ForegroundColor Red
+
+    # Fail closed on any download failure — existing files under $InstallDir remain untouched.
+    if ($failedFiles.Count -gt 0) {
+        Write-Host "Installation FAILED: these files could not be downloaded: $($failedFiles -join ', ')" -ForegroundColor Red
+        Write-Host "Your existing installation under '$InstallDir' was left untouched. Check your connection (and branch/tag), then re-run." -ForegroundColor Red
         exit 1
     }
-    Write-Host 'Verified every file against the release hash manifest.' -ForegroundColor DarkGray
-} catch {
-    Write-Host 'Note: no hash manifest at the requested branch/tag - skipping release verification.' -ForegroundColor DarkGray
+
+    # Verify the staged files against the release's own hash manifest when
+    # one exists (tagged releases ship file-hashes.json). A mismatch means the
+    # download is not what the release shipped - refuse to install it.
+    try {
+        $remoteManifest = Join-Path $stageDir 'file-hashes.json'
+        $wc.DownloadFile("$repoBase/file-hashes.json", $remoteManifest)
+        $manifest = Get-Content -LiteralPath $remoteManifest -Raw | ConvertFrom-Json
+        $bad = @()
+        foreach ($prop in $manifest.PSObject.Properties) {
+            $stagedFile = Join-Path $stageDir ($prop.Name.Replace('/', '\'))
+            if (Test-Path -LiteralPath $stagedFile) {
+                if ((Get-FileHash -LiteralPath $stagedFile -Algorithm SHA256).Hash -ne $prop.Value) {
+                    $bad += $prop.Name
+                }
+            } else {
+                $bad += "$($prop.Name) (missing)"
+            }
+        }
+        if ($bad.Count -gt 0) {
+            Write-Host "Installation FAILED: integrity check failed for: $($bad -join ', ')" -ForegroundColor Red
+            Write-Host 'The downloaded files do not match the release manifest. Do not run them; re-download or pin a release with -Version.' -ForegroundColor Red
+            exit 1
+        }
+        Write-Host 'Verified every staged file against the release hash manifest.' -ForegroundColor DarkGray
+    } catch {
+        Write-Host 'Note: no hash manifest at the requested branch/tag - skipping release verification.' -ForegroundColor DarkGray
+    }
+
+    # Commit staged files into $InstallDir only after every download and hash check passed.
+    foreach ($rel in $filesToDownload) {
+        $stagedFile = Join-Path $stageDir ($rel.Replace('/', '\'))
+        $localFile = Join-Path $InstallDir ($rel.Replace('/', '\'))
+        $targetFolder = Split-Path -Parent $localFile
+        if (-not (Test-Path -LiteralPath $targetFolder)) {
+            New-Item -ItemType Directory -Path $targetFolder -Force | Out-Null
+        }
+        Copy-Item -LiteralPath $stagedFile -Destination $localFile -Force
+    }
+} finally {
+    if (Test-Path -LiteralPath $stageDir) {
+        Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
 }
 
 # Record the SHA256 of every code file as the integrity baseline. It lives in
@@ -237,7 +258,7 @@ if (-not $NoShortcut) {
         $shortcut = $wsh.CreateShortcut($desktopLnk)
         $shortcut.TargetPath = Join-Path $InstallDir 'BTFix-GUI.bat'
         $shortcut.WorkingDirectory = $InstallDir
-        $shortcut.Description = 'Bluetooth Dongle Fix & Superiority Benchmark'
+        $shortcut.Description = 'Bluetooth Dongle Fix & Adapter Health Benchmark'
         $shortcut.IconLocation = 'shell32.dll,207' # Bluetooth/Network icon
         $shortcut.Save()
         Write-Host "Created Desktop shortcut: $desktopLnk" -ForegroundColor Green
@@ -248,7 +269,7 @@ if (-not $NoShortcut) {
         $shortcutStart = $wsh.CreateShortcut($startMenuLnk)
         $shortcutStart.TargetPath = Join-Path $InstallDir 'BTFix-GUI.bat'
         $shortcutStart.WorkingDirectory = $InstallDir
-        $shortcutStart.Description = 'Bluetooth Dongle Fix & Superiority Benchmark'
+        $shortcutStart.Description = 'Bluetooth Dongle Fix & Adapter Health Benchmark'
         $shortcutStart.IconLocation = 'shell32.dll,207'
         $shortcutStart.Save()
         Write-Host "Created Start Menu shortcut." -ForegroundColor Green

@@ -1,8 +1,16 @@
 ﻿# BTFix test suite.
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1
+#   powershell -NoProfile -ExecutionPolicy Bypass -File tests\run-tests.ps1 -Fast
 #
-# Everything is mocked: the suite never touches the real Bluetooth stack.
+# Everything is mocked except the optional live CLI/tray routing smoke checks
+# (skipped when -Fast is passed so mocked unit tests finish in seconds).
+
+param(
+    [switch]$Fast
+)
+
+$script:FastMode = [bool]$Fast
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here 'TestFramework.ps1')
@@ -287,17 +295,20 @@ Describe 'health checks' {
     }
 
     It 'can read the software radio switch' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live WinRT radio query)'; return }
         $state = Get-BTFixRadioSoftwareState
         Assert-True ($state -is [object])
         Assert-True ($state.IsRadioOff -is [bool])
     }
 
     It 'lists paired peripherals without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $paired = @(Get-BTFixPairedDevice)
         Assert-True ($null -ne $paired)
     }
 
     It 'builds the usb power path from the device itself, not its parent hub' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         # EnhancedPowerManagementEnabled lives under the radio's own Enum key
         # (Microsoft KB 2900614), not under the parent hub the old code used.
         $radios = @(Get-BTFixRadio | Where-Object { -not $_.IsInternal })
@@ -791,11 +802,13 @@ Describe 'repair pipeline (mocked)' {
 
 Describe 'handsfree hi-fi enforcer' {
     It 'queries hands-free devices without error' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $devices = @(Get-BTFixHandsFreeDevice)
         Assert-True ($devices -is [array])
     }
 
     It 'supports -WhatIf when disabling or enabling hands-free state' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $tempDir = Join-Path ([IO.Path]::GetTempPath()) ('btfix-hf-' + [guid]::NewGuid().ToString('N'))
         try {
             $res = Set-BTFixHandsFreeState -State 'Disable' -BackupPath $tempDir -WhatIf
@@ -808,6 +821,7 @@ Describe 'handsfree hi-fi enforcer' {
 
 Describe 'battery telemetry' {
     It 'queries peripheral battery status without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $bats = @(Get-BTFixBatteryStatus)
         Assert-True ($bats -is [array])
         foreach ($b in $bats) {
@@ -840,11 +854,13 @@ Describe 'audio codec optimizer' {
 
 Describe 'gaming controller latency' {
     It 'detects controllers without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $ctrls = @(Get-BTFixGamingController)
         Assert-True ($ctrls -is [array])
     }
 
     It 'supports -WhatIf for controller latency optimization' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP query)'; return }
         $res = Optimize-BTFixControllerLatency -WhatIf
         Assert-True ($null -ne $res)
     }
@@ -852,6 +868,7 @@ Describe 'gaming controller latency' {
 
 Describe 'bluetooth le audio and auracast stack' {
     It 'evaluates LE Audio capability object structure' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live PnP/OS query)'; return }
         $cap = Get-BTFixLEAudioCapability
         Assert-True ($null -ne $cap)
         Assert-True ($cap.IsSupportedOS -is [bool])
@@ -897,6 +914,7 @@ Describe 'bluetooth le audio and auracast stack' {
     }
 
     It 'routes CLI LEAudio mode without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         try {
@@ -954,6 +972,7 @@ Describe 'usb port topology and rf interference' {
     }
 
     It 'routes CLI Topology and UsbTopology modes without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         try {
@@ -970,6 +989,7 @@ Describe 'usb port topology and rf interference' {
 
 Describe 'system tray sentry daemon' {
     It 'executes BTFix-Tray.ps1 -SelfTest without error' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live STA tray probe)'; return }
         $tray = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix-Tray.ps1'
         $threw = $false
         $output = ''
@@ -983,6 +1003,7 @@ Describe 'system tray sentry daemon' {
     }
 
     It 'routes CLI Tray and Sentry modes without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         try {
@@ -1096,6 +1117,7 @@ There is 1 interface on the system:
     }
 
     It 'routes CLI Coex and WifiCoex modes without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         try {
@@ -1170,6 +1192,7 @@ Describe 'signal quality and rssi meter' {
     }
 
     It 'routes CLI Signal and RSSI modes without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         try {
@@ -1249,6 +1272,7 @@ Describe 'dual-boot linux bluez pairing key sync' {
     }
 
     It 'routes CLI DualBoot and SyncKeys modes without throwing' {
+        if ($script:FastMode) { Write-Host '  SKIP  (Fast mode: live CLI probe)'; return }
         $cli = Join-Path (Split-Path $PSScriptRoot -Parent) 'BTFix.ps1'
         $threw = $false
         $exMsg = ''
@@ -1262,6 +1286,33 @@ Describe 'dual-boot linux bluez pairing key sync' {
         Assert-False $threw "CLI DualBoot modes should execute cleanly: $exMsg"
         Assert-True ($out1.Length -gt 0)
         Assert-True ($out2.Length -gt 0)
+    }
+}
+
+Describe 'installer safety' {
+    It 'documents only declared parameters in install.ps1 comment help' {
+        $inst = Join-Path (Split-Path $PSScriptRoot -Parent) 'install.ps1'
+        $tokens = $null; $errors = $null
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($inst, [ref]$tokens, [ref]$errors)
+        Assert-Equal 0 $errors.Count 'install.ps1 must parse without syntax errors'
+        $declared = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+        $raw = Get-Content -LiteralPath $inst -Raw
+        $documented = @([regex]::Matches($raw, '\.PARAMETER\s+(\w+)') | ForEach-Object { $_.Groups[1].Value })
+        Assert-True ($documented.Count -gt 0) 'expected comment-based .PARAMETER entries'
+        foreach ($d in $documented) {
+            Assert-True ($declared -contains $d) "documented parameter -$d is not declared in param()"
+        }
+        Assert-True ($declared -contains 'NoGui')
+        Assert-False ($documented -contains 'LaunchGui')
+    }
+
+    It 'stages downloads into temp and fails closed on any download error' {
+        $inst = Join-Path (Split-Path $PSScriptRoot -Parent) 'install.ps1'
+        $raw = Get-Content -LiteralPath $inst -Raw
+        Assert-True ($raw -match '\$stageDir\s*=') 'expected temp staging dir'
+        Assert-True ($raw -match '\$failedFiles\s*\+=\s*\$rel') 'expected explicit failed-download tracking'
+        Assert-True ($raw -match 'if\s*\(\$failedFiles\.Count\s*-gt\s*0\)') 'expected fail-closed abort on failedFiles'
+        Assert-True ($raw -match 'finally\s*\{') 'expected staging dir cleanup in finally'
     }
 }
 
