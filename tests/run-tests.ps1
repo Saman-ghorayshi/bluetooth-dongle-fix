@@ -1265,4 +1265,31 @@ Describe 'dual-boot linux bluez pairing key sync' {
     }
 }
 
+Describe 'installer safety' {
+    It 'documents only declared parameters in install.ps1 comment help' {
+        $inst = Join-Path (Split-Path $PSScriptRoot -Parent) 'install.ps1'
+        $tokens = $null; $errors = $null
+        $ast = [System.Management.Automation.Language.Parser]::ParseFile($inst, [ref]$tokens, [ref]$errors)
+        Assert-Equal 0 $errors.Count 'install.ps1 must parse without syntax errors'
+        $declared = @($ast.ParamBlock.Parameters | ForEach-Object { $_.Name.VariablePath.UserPath })
+        $raw = Get-Content -LiteralPath $inst -Raw
+        $documented = @([regex]::Matches($raw, '\.PARAMETER\s+(\w+)') | ForEach-Object { $_.Groups[1].Value })
+        Assert-True ($documented.Count -gt 0) 'expected comment-based .PARAMETER entries'
+        foreach ($d in $documented) {
+            Assert-True ($declared -contains $d) "documented parameter -$d is not declared in param()"
+        }
+        Assert-True ($declared -contains 'NoGui')
+        Assert-False ($documented -contains 'LaunchGui')
+    }
+
+    It 'stages downloads into temp and fails closed on any download error' {
+        $inst = Join-Path (Split-Path $PSScriptRoot -Parent) 'install.ps1'
+        $raw = Get-Content -LiteralPath $inst -Raw
+        Assert-True ($raw -match '\$stageDir\s*=') 'expected temp staging dir'
+        Assert-True ($raw -match '\$failedFiles\s*\+=\s*\$rel') 'expected explicit failed-download tracking'
+        Assert-True ($raw -match 'if\s*\(\$failedFiles\.Count\s*-gt\s*0\)') 'expected fail-closed abort on failedFiles'
+        Assert-True ($raw -match 'finally\s*\{') 'expected staging dir cleanup in finally'
+    }
+}
+
 Write-Summary
