@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BTFix — Windows Bluetooth Dongle Conflict Fixer &amp; Superiority Benchmark</title>
   <meta name="description" content="Fix USB Bluetooth dongle Code 31 errors, dual-radio conflicts, and wireless earbud audio dropouts on Windows 10 & 11 with a single command.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎧</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23070B12%27 stroke=%27%234ADE80%27 stroke-width=%272%27/%3E%3Cpath d=%27M11 11l10 10-5 5V6l5 5-10 10%27 fill=%27none%27 stroke=%27%2338BDF8%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><text y=%22.9em%22 font-size=%2290%22></text></svg>">
   
   <!-- Open Graph -->
   <meta property="og:title" content="BTFix — Windows Bluetooth Dongle Conflict Fixer">
@@ -16,14 +16,14 @@
 
   <style>
     :root {
-      --bg: #0B0F19;
-      --card-bg: #131826;
-      --card-border: #1F293D;
+      --bg: #070B12;
+      --card-bg: #0E1521;
+      --card-border: #1C283B;
       --text-main: #F1F5F9;
       --text-muted: #94A3B8;
       --accent-blue: #38BDF8;
-      --accent-green: #34D399;
-      --accent-purple: #A855F7;
+      --accent-green: #4ADE80;
+      --accent-purple: #38BDF8;
       --accent-red: #F87171;
       --accent-yellow: #FBBF24;
       --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
@@ -56,11 +56,7 @@
       backdrop-filter: blur(12px);
       z-index: 100;
     }
-    .nav-wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
+    .nav-wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: nowrap; }
     .logo {
       display: flex;
       align-items: center;
@@ -81,21 +77,23 @@
       color: var(--accent-blue);
       border: 1px solid rgba(56, 189, 248, 0.3);
     }
+    nav { display: flex; align-items: center; gap: 16px; white-space: nowrap; }
     nav a {
       color: var(--text-muted);
       text-decoration: none;
-      font-size: 0.95rem;
-      margin-left: 24px;
-      transition: color 0.2s;
+      font-size: 0.87rem;
+      font-weight: 500;
+      margin-left: 0;
+      white-space: nowrap;
+      transition: color 0.18s;
     }
     nav a:hover { color: #FFF; }
+    @media (max-width: 1020px) { nav a:not(.btn-github) { display: none; } }
     .btn-github {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      padding: 8px 16px;
-      border-radius: 8px;
-      background: #1E293B;
+      padding: 7px 13px; border-radius: 7px; background: #132033; white-space: nowrap;
       color: #FFF;
       text-decoration: none;
       font-weight: 600;
@@ -122,7 +120,7 @@
       transform: translateX(-50%);
       width: 700px;
       height: 400px;
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.15) 0%, rgba(168, 85, 247, 0.05) 50%, transparent 70%);
+      background: radial-gradient(ellipse at 70% 40%, rgba(74, 222, 128, 0.10) 0%, rgba(56, 189, 248, 0.06) 40%, transparent 72%);
       pointer-events: none;
       z-index: 0;
     }
@@ -638,15 +636,41 @@
       color: var(--text-muted);
     }
     footer a { color: var(--accent-blue); text-decoration: none; }
+  
+    .hero-rf-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: 32px;
+      align-items: center;
+      text-align: left;
+    }
+    .hero-rf-grid .hero-content { margin: 0; max-width: none; }
+    .hero-rf-grid h1 { font-size: clamp(2.05rem, 3.6vw, 2.95rem); }
+    .hero-rf-grid .command-box { width: 100%; justify-content: space-between; }
+    .rf-card {
+      background: #0B111C;
+      border: 1px solid #1C2B40;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.7);
+    }
+    .rf-card-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 14px; background: #0E1726; border-bottom: 1px solid #1C2B40;
+      font-family: var(--mono); font-size: 11px; color: #8BA3BF; letter-spacing: 0.06em;
+    }
+    .rf-card svg { display: block; width: 100%; height: auto; }
+    @media (max-width: 920px) {
+      .hero-rf-grid { grid-template-columns: 1fr; text-align: left; }
+    }
+
   </style>
 </head>
 <body>
 
   <header>
     <div class="container nav-wrap">
-      <a href="#" class="logo">
-        <span>🎧</span> BTFix <span class="badge-v">v2.1</span>
-      </a>
+      <a href="#" class="logo"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ADE80" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10-5 5V2l5 5-10 10"/></svg>BT<span>Fix</span> <span class="badge-v">v2.1</span></a>
       <nav>
         <a href="#features">Features</a>
         <a href="#gui">Graphical UI</a>
@@ -657,7 +681,7 @@
         <a href="#compatibility">Peripherals</a>
         <a href="#faq">FAQ</a>
         <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix" class="btn-github" target="_blank" rel="noopener">
-          ⭐ GitHub Repository
+          GitHub Repository
         </a>
       </nav>
     </div>
@@ -666,34 +690,71 @@
   <main>
     <!-- Hero Section -->
     <section class="hero">
-      <div class="container hero-content">
-        <div class="eyebrow">⚡ Zero-Dependency Windows 10 &amp; 11 Repair</div>
+      <div class="container hero-rf-grid">
+      <div class="hero-content">
+        <div class="eyebrow">ZERO-DEPENDENCY WINDOWS 10 &amp; 11 REPAIR</div>
         <h1>Fix Bluetooth Dongle Conflicts &amp; Audio Dropouts in Seconds</h1>
         <p class="subtitle">
           Windows locks onto weak motherboard combo cards and suffocates external USB dongles with Code 31 (CM_PROB_FAILED_ADD).
-          BTFix dynamically isolates conflicting radios, benchmarks Bluetooth LMP specs, and restores stutter-free wireless audio.
+          BTFix isolates conflicting radios, benchmarks LMP specs, and restores stutter-free wireless audio.
         </p>
 
-        <!-- Command Box -->
         <div class="command-box">
           <div class="command-text" id="installCmdText">
             <span class="command-prompt">PS &gt;</span>irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/main/install.ps1 | iex
           </div>
-          <button class="btn-copy" id="btnCopy" onclick="copyInstallCmd()">
-            📋 Copy Command
-          </button>
+          <button class="btn-copy" id="btnCopy" onclick="copyInstallCmd()">Copy</button>
         </div>
 
-        <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 20px;">
-          <button class="btn-chip active" id="chipPs" onclick="switchInstall('ps', this)">⚡ PowerShell One-Liner</button>
-          <button class="btn-chip" id="chipWinget" onclick="switchInstall('winget', this)">📦 winget</button>
-          <button class="btn-chip" id="chipScoop" onclick="switchInstall('scoop', this)">🍦 Scoop</button>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
+          <button class="btn-chip active" id="chipPs" onclick="switchInstall('ps', this)">PowerShell One-Liner</button>
+          <button class="btn-chip" id="chipWinget" onclick="switchInstall('winget', this)">winget</button>
+          <button class="btn-chip" id="chipScoop" onclick="switchInstall('scoop', this)">Scoop</button>
         </div>
 
-        <p style="color: var(--text-muted); font-size: 0.85rem;">
-          No Git required • No third-party drivers needed • 100% reversible snapshots • Open source MIT
+        <p style="color: var(--text-muted); font-size: 0.84rem; font-family: var(--mono);">
+          No Git required &middot; No third-party drivers &middot; Reversible snapshots &middot; MIT
         </p>
       </div>
+
+      <div class="rf-card" role="img" aria-label="2.4 GHz Dual-Radio Conflict vs Isolated USB Dongle Spectrum">
+        <div class="rf-card-bar">
+          <span>2.4 GHZ SPECTRUM // AFH 79-CH</span>
+          <span style="color:#4ADE80">CODE 0 ISOLATED</span>
+        </div>
+        <svg viewBox="0 0 460 250">
+          <defs>
+            <linearGradient id="rfBad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#F87171" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#F87171" stop-opacity="0.02"/>
+            </linearGradient>
+            <linearGradient id="rfGood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4ADE80" stop-opacity="0.42"/>
+              <stop offset="100%" stop-color="#4ADE80" stop-opacity="0.02"/>
+            </linearGradient>
+          </defs>
+          <!-- Grid -->
+          <g stroke="rgba(148,163,184,0.10)" stroke-width="1">
+            <line x1="20" y1="50" x2="440" y2="50"/><line x1="20" y1="100" x2="440" y2="100"/>
+            <line x1="20" y1="150" x2="440" y2="150"/><line x1="20" y1="200" x2="440" y2="200"/>
+            <line x1="120" y1="20" x2="120" y2="215"/><line x1="230" y1="20" x2="230" y2="215"/>
+            <line x1="340" y1="20" x2="340" y2="215"/>
+          </g>
+          <!-- Conflict Noise Floor (Before) -->
+          <path d="M20 200 L50 180 L80 120 L110 155 L140 96 L170 142 L200 108 L230 164 L260 112 L290 158 L320 126 L350 176 L390 144 L440 200 Z" fill="url(#rfBad)" stroke="#F87171" stroke-width="1.6" stroke-dasharray="4 3"/>
+          <!-- Clean Isolated Dongle Envelope (After) -->
+          <path d="M20 200 L100 198 L145 190 L185 88 L230 58 L275 88 L315 190 L360 198 L440 200 Z" fill="url(#rfGood)" stroke="#4ADE80" stroke-width="2.2"/>
+          <!-- Labels -->
+          <g font-family="Consolas, monospace" font-size="10">
+            <text x="26" y="38" fill="#F87171">-- BEFORE: Internal Combo Card (Code 31 Conflict)</text>
+            <text x="230" y="42" text-anchor="middle" fill="#4ADE80" font-weight="700">External BT 5.4 · -46 dBm</text>
+            <text x="24" y="232" fill="#64748B">2402 MHz</text>
+            <text x="230" y="232" text-anchor="middle" fill="#38BDF8">2440 MHz (Clean AFH Peak)</text>
+            <text x="436" y="232" text-anchor="end" fill="#64748B">2480 MHz</text>
+          </g>
+        </svg>
+      </div>
+    </div>
 
       <!-- GUI Visual Preview -->
       <div class="container" id="gui">
@@ -707,77 +768,77 @@
     <section class="container" id="features">
       <div class="features-grid">
         <div class="feature-card">
-          <div class="feature-icon">🛡️</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[01]</div>
           <h3>Dual-Radio Conflict Isolation</h3>
           <p>Safely disables conflicting internal motherboard Bluetooth radios (Code 22) so high-gain external USB dongles claim the Microsoft stack (Code 0).</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🎙️</div>
+          <div class="feature-icon" style="color:#4ADE80;font-family:var(--mono);font-size:0.78rem;font-weight:700">[02]</div>
           <h3>Anti-HandsFree Hi-Fi Enforcer</h3>
           <p>Disables the virtual Hands-Free telephony mic trap so Discord, Zoom, and Teams never degrade audio playback to 8kHz mono.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">⚡</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[03]</div>
           <h3>Next-Gen LE Audio &amp; Auracast</h3>
           <p>Unlocks Windows 11 LC3 codec, Bluetooth Core 5.2+ Isochronous Channels (ISOC), offload driver detection, and multi-stream Auracast broadcast sharing.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">📡</div>
+          <div class="feature-icon" style="color:#FBBF24;font-family:var(--mono);font-size:0.78rem;font-weight:700">[RF]</div>
           <h3>USB 3.0 RF Noise &amp; Topology</h3>
           <p>Maps USB host controllers (xHCI/EHCI) and root hubs to detect 2.4&ndash;2.5 GHz spread-spectrum harmonic RF interference caused by SuperSpeed ports and external storage drives.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🛡️</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[01]</div>
           <h3>System Tray Background Sentry</h3>
           <p>Zero-footprint notification area daemon that auto-resolves dual-radio conflicts in real-time on dongle insertion and sends low-battery alerts (&le;15%).</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">📡</div>
+          <div class="feature-icon" style="color:#FBBF24;font-family:var(--mono);font-size:0.78rem;font-weight:700">[RF]</div>
           <h3>Wi-Fi 2.4 GHz Spectrum Coexistence</h3>
           <p>Analyzes active Wi-Fi channel bounds against Bluetooth's 79 AFH channels (2402&ndash;2480 MHz), calculates collision risk, and advises router channel shifts.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">📶</div>
+          <div class="feature-icon" style="color:#4ADE80;font-family:var(--mono);font-size:0.78rem;font-weight:700">[dB]</div>
           <h3>Real-Time RSSI Signal Meter</h3>
           <p>Inspects physical-layer signal strength (dBm) and link quality across connected Bluetooth peripherals via DEVPKEY_Aep_SignalStrength.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🐧</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[OS]</div>
           <h3>Dual-Boot Windows/Linux Key Sync</h3>
           <p>Extracts cryptographic pairing Link Keys from Windows registry and exports Linux BlueZ info files with automated bash script, eliminating dual-boot re-pairing.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🔋</div>
+          <div class="feature-icon" style="color:#4ADE80;font-family:var(--mono);font-size:0.78rem;font-weight:700">[BAT]</div>
           <h3>Real-Time Battery Telemetry</h3>
           <p>Reads GATT battery descriptors and DEVPKEY_Device_BatteryPercentage for AirPods, Galaxy Buds, Sony WH-1000XM, and gamepads.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🎮</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[HID]</div>
           <h3>Esports Low-Latency Game Mode</h3>
           <p>Disables USB Selective Suspend and polling throttling for lowest latency on DualSense, Xbox, and Switch Pro controllers.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🏆</div>
+          <div class="feature-icon" style="color:#FBBF24;font-family:var(--mono);font-size:0.78rem;font-weight:700">[100]</div>
           <h3>Superiority Benchmark Engine</h3>
           <p>Inspects hardware LMP versions (Bluetooth 4.0 to 6.0), dedicated RF clearance, and driver stability to mathematically rank your adapters out of 100.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🎵</div>
+          <div class="feature-icon" style="color:#4ADE80;font-family:var(--mono);font-size:0.78rem;font-weight:700">[AAC]</div>
           <h3>High-Bitrate Codec Optimizer</h3>
           <p>Unlocks Windows 10/11 native AAC and aptX codecs and disables problematic AVRCP Absolute Volume synchronization.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🎧</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[A2DP]</div>
           <h3>Instant Audio Endpoint Resync</h3>
           <p>Restarts Windows AudioEndpointBuilder and BTAGService to route audio directly into paired earbuds without rebooting your computer.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🖥️</div>
+          <div class="feature-icon" style="color:#38BDF8;font-family:var(--mono);font-size:0.78rem;font-weight:700">[WPF]</div>
           <h3>Modern Fluent Dark GUI</h3>
           <p>Built with native Windows Presentation Framework (WPF XAML) for instant launch with zero installation dependencies or bloatware.</p>
         </div>
         <div class="feature-card">
-          <div class="feature-icon">🔄</div>
+          <div class="feature-icon" style="color:#4ADE80;font-family:var(--mono);font-size:0.78rem;font-weight:700">[UNDO]</div>
           <h3>One-Click State Rollback</h3>
           <p>Every operation automatically snapshots your previous PnP hardware state to %LOCALAPPDATA%\BTFix\backups for instant undo.</p>
         </div>
@@ -799,7 +860,7 @@
       <div class="comparison-wrap">
         <div class="comp-box comp-bad">
           <div class="comp-header">
-            <span>❌</span> The Default Windows Failure Mode
+            <span style="font-family:var(--mono);font-size:0.8rem">[FAIL]</span> The Default Windows Failure Mode
           </div>
           <ul class="comp-list">
             <li>Motherboard Wi-Fi/Bluetooth combo card boots first and claims bthserv.</li>
@@ -812,7 +873,7 @@
 
         <div class="comp-box comp-good">
           <div class="comp-header">
-            <span>✅</span> How BTFix Resolves It Intelligently
+            <span style="font-family:var(--mono);font-size:0.8rem">[PASS]</span> How BTFix Resolves It Intelligently
           </div>
           <ul class="comp-list">
             <li>Evaluates both radios with the <strong>Superiority Benchmark Engine</strong>.</li>
@@ -836,22 +897,22 @@
         <!-- Preset Selector Chips -->
         <div class="preset-chips">
           <button class="btn-chip" id="btnPreset1" onclick="applyPreset(11, 'int', 'laptop', this)">
-            ⚡ Laptop Internal BT 5.2 (85 pts)
+            Laptop Internal BT 5.2 (85 pts)
           </button>
           <button class="btn-chip active" id="btnPreset2" onclick="applyPreset(13, 'ext', 'desktop', this)">
-            🏆 Desktop External BT 5.4 (100 pts)
+            Desktop External BT 5.4 (100 pts)
           </button>
           <button class="btn-chip" id="btnPreset3" onclick="applyPreset(12, 'ext', 'desktop', this)">
-            🏆 Desktop PCIe + External Antenna (100 pts)
+            Desktop PCIe + External Antenna (100 pts)
           </button>
           <button class="btn-chip" id="btnPreset4" onclick="applyPreset(12, 'int', 'laptop', this)">
-            ⚡ Ultrabook Intel AX211 (90 pts)
+            Ultrabook Intel AX211 (90 pts)
           </button>
           <button class="btn-chip" id="btnPreset5" onclick="applyPreset(6, 'ext', 'desktop', this)">
-            ⚠️ Desktop with BT 4.0 Dongle (70 pts)
+            Desktop with BT 4.0 Dongle (70 pts)
           </button>
           <button class="btn-chip" id="btnPreset6" onclick="applyPreset(6, 'int', 'laptop', this)">
-            🚫 Old Laptop Internal BT 4.0 (50 pts)
+            Old Laptop Internal BT 4.0 (50 pts)
           </button>
         </div>
 
@@ -889,7 +950,7 @@
 
           <div class="score-display">
             <div class="score-number" id="simScore">100</div>
-            <div class="score-verdict" id="simVerdict">🏆 Superior Radio Candidate</div>
+            <div class="score-verdict" id="simVerdict">Superior Radio Candidate</div>
             <div class="score-breakdown" id="simBreakdown">Base: 95 | Placement: +15 | Chassis: +5</div>
           </div>
         </div>
@@ -1086,64 +1147,64 @@
 
       <div class="wizard-grid">
         <div class="wizard-card active" onclick="selectSymptom('code31', this)">
-          <div class="wizard-icon">🔴</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Code 31 (Failed Add)</div>
           <div class="wizard-sub">USB dongle blocked with yellow warning triangle</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('stutter', this)">
-          <div class="wizard-icon">⚡</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Audio Stutter &amp; Cutouts</div>
           <div class="wizard-sub">AirPods / Sony / Bose drop sound periodically</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('handsfree', this)">
-          <div class="wizard-icon">📞</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Mono Hands-Free Lock</div>
           <div class="wizard-sub">Discord or Zoom cuts stereo playback to 8kHz</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('toggle', this)">
-          <div class="wizard-icon">🔘</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Bluetooth Toggle Missing</div>
           <div class="wizard-sub">Quick Settings icon vanished completely</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('phantom', this)">
-          <div class="wizard-icon">👻</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Phantom Device (Code 45)</div>
           <div class="wizard-sub">Headphones show paired but refuse to connect</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('sleep', this)">
-          <div class="wizard-icon">💤</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">Vanishes After Sleep</div>
           <div class="wizard-sub">Must unplug and replug USB adapter every wake</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('leaudio', this)">
-          <div class="wizard-icon">⚡</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">LE Audio / LC3 Fallback</div>
           <div class="wizard-sub">Earbuds stuck on legacy SBC; Auracast unavailable</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('topology', this)">
-          <div class="wizard-icon">📡</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">USB 3.0 RF Stutter</div>
           <div class="wizard-sub">Audio drops near USB 3.0 ports or external storage</div>
         </div>
         <div class="wizard-card" onclick="selectSymptom('sentry', this)">
-          <div class="wizard-icon">🛡️</div>
+          <div class="wizard-icon"></div>
           <div class="wizard-title">System Tray Sentry</div>
           <div class="wizard-sub">Background conflict defense &amp; battery alerts</div>
         </div>
       </div>
 
       <div class="wizard-solution" id="solutionBox">
-        <h3 id="solTitle">🔴 Dual-Radio Stack Lockout (Code 31)</h3>
+        <h3 id="solTitle">Dual-Radio Stack Lockout (Code 31)</h3>
         <p id="solDesc">
           Windows booted first onto your motherboard Wi-Fi/Bluetooth combo card and claimed the exclusive Bluetooth stack (<code>bthserv</code>). When you plugged in your high-performance USB dongle, Windows refused to initialize it, throwing <strong>CM_PROB_FAILED_ADD (Code 31)</strong>.
         </p>
         <div style="font-size: 0.9rem; font-weight: 700; color: #FFF; margin-bottom: 6px;">Recommended Solution:</div>
         <div class="solution-cmd">
           <span id="solCmd">.\BTFix.ps1 -Mode Fix</span>
-          <button class="btn-copy" onclick="copySnippet(document.getElementById('solCmd').textContent, this)">📋 Copy</button>
+          <button class="btn-copy" onclick="copySnippet(document.getElementById('solCmd').textContent, this)">Copy</button>
         </div>
         <p id="solNote" style="font-size: 0.85rem; color: var(--accent-green); margin-top: 10px;">
-          ✓ Automatically evaluates radio superiority, safely parks the internal radio into standby (Code 22), binds the USB dongle, and takes a 100% reversible backup.
+          Automatically evaluates radio superiority, safely parks the internal radio into standby (Code 22), binds the USB dongle, and takes a 100% reversible backup.
         </p>
       </div>
     </section>
@@ -1212,7 +1273,7 @@
             <span class="faq-toggle">+</span>
           </div>
           <div class="faq-answer">
-            Windows 11 (build 22621+ for unicast LC3, 26100+ for Auracast) introduces next-generation Low Energy Audio. However, Windows frequently defaults to legacy Classic Audio fallback. BTFix inspects your radio controller's LMP version (requiring LMP 11+ / Bluetooth Core 5.2 for Isochronous Channels), detects audio offload drivers, and configures the internal registry switch under <code>HKLM:\SYSTEM\CurrentControlSet\Services\BthAvctpSvc\Parameters\Bats</code> with <code>UserPrefersClassicAudio = 0</code>. Run <code>.\BTFix.ps1 -Mode LEAudio -State Enable</code> or click the ⚡ LE Audio button in the GUI.
+            Windows 11 (build 22621+ for unicast LC3, 26100+ for Auracast) introduces next-generation Low Energy Audio. However, Windows frequently defaults to legacy Classic Audio fallback. BTFix inspects your radio controller's LMP version (requiring LMP 11+ / Bluetooth Core 5.2 for Isochronous Channels), detects audio offload drivers, and configures the internal registry switch under <code>HKLM:\SYSTEM\CurrentControlSet\Services\BthAvctpSvc\Parameters\Bats</code> with <code>UserPrefersClassicAudio = 0</code>. Run <code>.\BTFix.ps1 -Mode LEAudio -State Enable</code> or click the LE Audio button in the GUI.
           </div>
         </div>
 
@@ -1275,10 +1336,10 @@
     function copyInstallCmd() {
       navigator.clipboard.writeText(currentInstallCmd).then(() => {
         const btn = document.getElementById("btnCopy");
-        btn.textContent = "✓ Copied!";
+        btn.textContent = "Copied!";
         btn.classList.add("copied");
         setTimeout(() => {
-          btn.textContent = "📋 Copy Command";
+          btn.textContent = "Copy";
           btn.classList.remove("copied");
         }, 2500);
       });
@@ -1321,16 +1382,16 @@
       const verdictEl = document.getElementById("simVerdict");
       if (total >= 95) {
         scoreEl.style.color = "var(--accent-green)";
-        verdictEl.textContent = "🏆 Superior Radio (Gold Standard Host)";
+        verdictEl.textContent = "Superior Radio (Gold Standard Host)";
       } else if (total >= 85) {
         scoreEl.style.color = "var(--accent-green)";
-        verdictEl.textContent = (placement === "int") ? "⚡ Strong Candidate (Internal Motherboard)" : "🏆 Superior Radio Candidate";
+        verdictEl.textContent = (placement === "int") ? "Strong Candidate (Internal Motherboard)" : "Superior Radio Candidate";
       } else if (total >= 70) {
         scoreEl.style.color = "var(--accent-yellow)";
-        verdictEl.textContent = "⚡ Strong Candidate (Adequate for Basic Audio)";
+        verdictEl.textContent = "Strong Candidate (Adequate for Basic Audio)";
       } else {
         scoreEl.style.color = "var(--accent-red)";
-        verdictEl.textContent = "⚠️ Legacy Radio (Prone to Jitter & Buffer Drops)";
+        verdictEl.textContent = "Legacy Radio (Prone to Jitter & Buffer Drops)";
       }
 
       // RF Metrics Calculation
@@ -1368,58 +1429,58 @@
 
     const symptoms = {
       code31: {
-        title: "🔴 Dual-Radio Stack Lockout (Code 31)",
+        title: "Dual-Radio Stack Lockout (Code 31)",
         desc: "Windows booted first onto your motherboard Wi-Fi/Bluetooth combo card and claimed the exclusive Bluetooth stack (bthserv). When you plugged in your high-performance USB dongle, Windows refused to initialize it, throwing CM_PROB_FAILED_ADD (Code 31).",
         cmd: ".\\BTFix.ps1 -Mode Fix",
-        note: "✓ Automatically evaluates radio superiority, safely parks the internal radio into standby (Code 22), binds the USB dongle, and takes a 100% reversible backup."
+        note: "Automatically evaluates radio superiority, safely parks the internal radio into standby (Code 22), binds the USB dongle, and takes a 100% reversible backup."
       },
       stutter: {
-        title: "⚡ 2.4GHz Wi-Fi Coexistence & USB Sleep Stutters",
+        title: "2.4GHz Wi-Fi Coexistence & USB Sleep Stutters",
         desc: "High-bitrate codecs (LDAC at 990kbps or AAC at 256kbps) require sustained RF throughput. Laptop internal combo cards share an antenna cavity with Wi-Fi, causing burst packet collisions. Additionally, Windows USB Selective Suspend drops dongle power after brief silence.",
         cmd: ".\\BTFix.ps1 -Mode Fix -DisableUsbSuspend",
-        note: "✓ Migrates audio to your dedicated external dongle and permanently disables USB Selective Suspend on the dongle root port."
+        note: "Migrates audio to your dedicated external dongle and permanently disables USB Selective Suspend on the dongle root port."
       },
       handsfree: {
-        title: "📞 Hands-Free Telephony (HFP) Profile Lock",
+        title: "Hands-Free Telephony (HFP) Profile Lock",
         desc: "When apps like Discord, Teams, or Zoom activate microphone access, Windows switches Bluetooth audio from the high-fidelity A2DP stereo sink (44.1/48kHz) to the bi-directional Hands-Free Audio Gateway (8kHz or 16kHz mono), degrading all system sound.",
         cmd: ".\\BTFix.ps1 -Mode HandsFree -State Disable",
-        note: "✓ Isolates and disables the virtual Hands-Free telephony node so headphones permanently stay in pristine A2DP Hi-Fi Stereo."
+        note: "Isolates and disables the virtual Hands-Free telephony node so headphones permanently stay in pristine A2DP Hi-Fi Stereo."
       },
       toggle: {
-        title: "🔘 Bluetooth Software Radio Switch Stuck",
+        title: "Bluetooth Software Radio Switch Stuck",
         desc: "Windows stores a system-wide radio switch in 'HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Radio Management'. If a crash occurred during sleep, the registry key locks SystemRadioState=1, making Bluetooth disappear from Quick Settings even when hardware is healthy.",
         cmd: ".\\BTFix.ps1 -Mode Fix",
-        note: "✓ Queries and clears SystemRadioState and restarts the core Windows Bluetooth Support Service (bthserv)."
+        note: "Queries and clears SystemRadioState and restarts the core Windows Bluetooth Support Service (bthserv)."
       },
       phantom: {
-        title: "👻 Phantom Endpoint Conflict (Code 45)",
+        title: "Phantom Endpoint Conflict (Code 45)",
         desc: "When an earbud or controller disconnects abruptly, Windows sometimes keeps stale BTHENUM/BTHLE registry nodes active as phantom devices (Code 45 / CM_PROB_PHANTOM), refusing to accept fresh pairing handshakes.",
         cmd: ".\\BTFix.ps1 -Mode Forget -Device \"YourDeviceName\"",
-        note: "✓ Safely purges stale PnP device nodes with pnputil, allowing your headphones to pair and connect cleanly."
+        note: "Safely purges stale PnP device nodes with pnputil, allowing your headphones to pair and connect cleanly."
       },
       sleep: {
-        title: "💤 USB Selective Suspend Power Lockup",
+        title: "USB Selective Suspend Power Lockup",
         desc: "Windows aggressively powers down external USB dongles into D3 cold state after 3-5 minutes of idle. Many Realtek and CSR dongles fail to wake without physical replugging.",
         cmd: ".\\BTFix.ps1 -Mode Fix -DisableUsbSuspend",
-        note: "✓ Configures EnhancedPowerManagementEnabled=0 in the registry for your dongle instance, ensuring 24/7 instant connectivity."
+        note: "Configures EnhancedPowerManagementEnabled=0 in the registry for your dongle instance, ensuring 24/7 instant connectivity."
       },
       leaudio: {
-        title: "⚡ Bluetooth LE Audio & LC3 Codec Fallback",
+        title: "Bluetooth LE Audio & LC3 Codec Fallback",
         desc: "Windows 11 supports low-complexity communication codec (LC3) and Auracast broadcasts, but often forces legacy Classic Audio fallback due to hidden registry preferences (UserPrefersClassicAudio=1) or missing offload driver recognition.",
         cmd: ".\\BTFix.ps1 -Mode LEAudio -State Enable",
-        note: "✓ Evaluates Windows 11 22H2/24H2 builds, verifies Bluetooth 5.2+ ISOC hardware, and configures the BthAvctpSvc LE Audio policy preference."
+        note: "Evaluates Windows 11 22H2/24H2 builds, verifies Bluetooth 5.2+ ISOC hardware, and configures the BthAvctpSvc LE Audio policy preference."
       },
       topology: {
-        title: "📡 USB 3.0 SuperSpeed 2.4GHz RF Interference",
+        title: "USB 3.0 SuperSpeed 2.4GHz RF Interference",
         desc: "USB 3.0/3.1 SuperSpeed (5 Gbps) uses spread-spectrum data transmission that emits direct harmonic radiation across 2.4-2.5 GHz. Direct port proximity or concurrent USB storage traffic elevates the RF noise floor by up to 20 dB, reducing range from 10m to <1m.",
         cmd: ".\\BTFix.ps1 -Mode Topology",
-        note: "✓ Traverses the PnP device tree, analyzes root hub tiers (ROOT_HUB30), flags active USB storage traffic, and provides actionable mitigation advice."
+        note: "Traverses the PnP device tree, analyzes root hub tiers (ROOT_HUB30), flags active USB storage traffic, and provides actionable mitigation advice."
       },
       sentry: {
-        title: "🛡️ BTFix System Tray Sentry Daemon",
+        title: "BTFix System Tray Sentry Daemon",
         desc: "Run BTFix silently in the Windows notification area to automatically auto-resolve Code 31 dongle collisions the moment you plug them in, alert when earbud battery drops below 15%, and guard against USB 3.0 RF interference.",
         cmd: ".\\BTFix.ps1 -Mode Sentry",
-        note: "✓ Zero external dependencies. Runs hidden via BTFix-Tray.bat or launches straight from the GUI dashboard."
+        note: "Zero external dependencies. Runs hidden via BTFix-Tray.bat or launches straight from the GUI dashboard."
       }
     };
 
@@ -1446,7 +1507,7 @@
     function copySnippet(text, btn) {
       navigator.clipboard.writeText(text).then(() => {
         const orig = btn.textContent;
-        btn.textContent = "✓ Copied!";
+        btn.textContent = "Copied!";
         btn.classList.add("copied");
         setTimeout(() => {
           btn.textContent = orig;
