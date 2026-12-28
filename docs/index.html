@@ -713,12 +713,12 @@
 
         <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px;">
           <button class="btn-chip active" id="chipPs" onclick="switchInstall('ps', this)">PowerShell One-Liner</button>
-          <button class="btn-chip" id="chipWinget" onclick="switchInstall('winget', this)">winget</button>
-          <button class="btn-chip" id="chipScoop" onclick="switchInstall('scoop', this)">Scoop</button>
+          <button class="btn-chip" id="chipClone" onclick="switchInstall('clone', this)">Git Clone + Run</button>
+          <button class="btn-chip" id="chipWinget" onclick="switchInstall('winget', this)">Local winget Manifest</button>
         </div>
 
-        <p style="color: var(--text-muted); font-size: 0.84rem; font-family: var(--mono);">
-          No Git required &middot; No third-party drivers &middot; Reversible snapshots &middot; MIT
+        <p style="color: var(--text-muted); font-size: 0.84rem; font-family: var(--mono);" id="installHint">
+          No Git required &middot; No third-party drivers &middot; Reversible snapshots &middot; <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/releases/latest" target="_blank" rel="noopener" style="color: var(--accent-cyan);">GitHub Releases</a>
         </p>
       </div>
 
@@ -894,8 +894,8 @@
     <!-- Interactive Simulator -->
     <section class="container" id="simulator">
       <div class="section-title">
-        <h2>Interactive Superiority Simulator</h2>
-        <p>Test how BTFix scores and ranks different Bluetooth host configurations in real time.</p>
+        <h2>Radio Scoring Model</h2>
+        <p>Client-side preview of the heuristic scoring rules inside <code>BTFix.ps1</code> (not a live hardware measurement).</p>
       </div>
 
       <div class="sim-card">
@@ -1321,20 +1321,24 @@
 
     function switchInstall(type, elem) {
       document.getElementById('chipPs').classList.remove('active');
+      document.getElementById('chipClone').classList.remove('active');
       document.getElementById('chipWinget').classList.remove('active');
-      document.getElementById('chipScoop').classList.remove('active');
       if (elem) elem.classList.add('active');
 
       const textEl = document.getElementById('installCmdText');
-      if (type === 'winget') {
-        currentInstallCmd = "winget install BTFix.BTFix";
-        textEl.innerHTML = '<span class="command-prompt">cmd &gt;</span>winget install BTFix.BTFix';
-      } else if (type === 'scoop') {
-        currentInstallCmd = "scoop bucket add btfix https://github.com/Saman-ghorayshi/bluetooth-dongle-fix; scoop install btfix";
-        textEl.innerHTML = '<span class="command-prompt">PS &gt;</span>scoop bucket add btfix https://github.com/Saman-ghorayshi/bluetooth-dongle-fix; scoop install btfix';
+      const hintEl = document.getElementById('installHint');
+      if (type === 'clone') {
+        currentInstallCmd = "git clone https://github.com/Saman-ghorayshi/bluetooth-dongle-fix.git; cd bluetooth-dongle-fix; .\\BTFix.ps1 -Mode Fix";
+        textEl.innerHTML = '<span class="command-prompt">PS &gt;</span>git clone https://github.com/Saman-ghorayshi/bluetooth-dongle-fix.git; cd bluetooth-dongle-fix; .\\BTFix.ps1 -Mode Fix';
+        if (hintEl) hintEl.innerHTML = 'Runs directly from the cloned repo &middot; Zero external package registries required &middot; <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/releases/latest" target="_blank" rel="noopener" style="color: var(--accent-cyan);">GitHub Releases</a>';
+      } else if (type === 'winget') {
+        currentInstallCmd = "winget install --manifest .\\dist\\winget";
+        textEl.innerHTML = '<span class="command-prompt">PS &gt;</span>winget install --manifest .\\dist\\winget';
+        if (hintEl) hintEl.innerHTML = 'Local manifest in <code>dist/winget/</code> (not yet submitted to microsoft/winget-pkgs) &middot; Use PowerShell One-Liner for instant install.';
       } else {
         currentInstallCmd = "irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/main/install.ps1 | iex";
         textEl.innerHTML = '<span class="command-prompt">PS &gt;</span>irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/main/install.ps1 | iex';
+        if (hintEl) hintEl.innerHTML = 'No Git required &middot; No third-party drivers &middot; Reversible snapshots &middot; <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/releases/latest" target="_blank" rel="noopener" style="color: var(--accent-cyan);">GitHub Releases</a>';
       }
     }
 
