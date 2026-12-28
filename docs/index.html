@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>BTFix — Windows Bluetooth Dongle Conflict Fixer &amp; Superiority Benchmark</title>
   <meta name="description" content="Fix USB Bluetooth dongle Code 31 errors, dual-radio conflicts, and wireless earbud audio dropouts on Windows 10 & 11 with a single command.">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23070B12%27 stroke=%27%234ADE80%27 stroke-width=%272%27/%3E%3Cpath d=%27M11 11l10 10-5 5V6l5 5-10 10%27 fill=%27none%27 stroke=%27%2338BDF8%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><text y=%22.9em%22 font-size=%2290%22></text></svg>">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23070B12%27 stroke=%27%234ADE80%27 stroke-width=%272%27/%3E%3Cpath d=%27M11 11l10 10-5 5V6l5 5-10 10%27 fill=%27none%27 stroke=%27%2338BDF8%27 stroke-width=%272.2%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E"><text y=%22.9em%22 font-size=%2290%22></text></svg>
   
   <!-- Open Graph -->
   <meta property="og:title" content="BTFix — Windows Bluetooth Dongle Conflict Fixer">
@@ -637,6 +637,11 @@
     }
     footer a { color: var(--accent-blue); text-decoration: none; }
   
+    html { overflow-x: clip; }
+    .hero-rf-grid > * { min-width: 0; max-width: 100%; }
+    .command-box { min-width: 0; max-width: 100%; }
+    .command-text { min-width: 0; flex: 1 1 auto; }
+    .container { max-width: 1160px; width: 100%; }
     .hero-rf-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
@@ -647,7 +652,7 @@
     .hero-rf-grid .hero-content { margin: 0; max-width: none; }
     .hero-rf-grid h1 { font-size: clamp(2.05rem, 3.6vw, 2.95rem); }
     .hero-rf-grid .command-box { width: 100%; justify-content: space-between; }
-    .rf-card {
+    .rf-card { max-width: 100%; 
       background: #0B111C;
       border: 1px solid #1C2B40;
       border-radius: 12px;
@@ -746,8 +751,8 @@
           <path d="M20 200 L100 198 L145 190 L185 88 L230 58 L275 88 L315 190 L360 198 L440 200 Z" fill="url(#rfGood)" stroke="#4ADE80" stroke-width="2.2"/>
           <!-- Labels -->
           <g font-family="Consolas, monospace" font-size="10">
-            <text x="26" y="38" fill="#F87171">-- BEFORE: Internal Combo Card (Code 31 Conflict)</text>
-            <text x="230" y="42" text-anchor="middle" fill="#4ADE80" font-weight="700">External BT 5.4 · -46 dBm</text>
+            <text x="24" y="24" fill="#F87171">-- BEFORE: Internal Combo Card (Code 31 Conflict)</text>
+            <text x="24" y="39" fill="#4ADE80" font-weight="700">&#9632; AFTER: External BT 5.4 Isolated (-46 dBm)</text>
             <text x="24" y="232" fill="#64748B">2402 MHz</text>
             <text x="230" y="232" text-anchor="middle" fill="#38BDF8">2440 MHz (Clean AFH Peak)</text>
             <text x="436" y="232" text-anchor="end" fill="#64748B">2480 MHz</text>
