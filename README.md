@@ -1,22 +1,12 @@
-﻿# 🎧 Bluetooth Dongle Fix (BTFix)
+﻿# Bluetooth Dongle Fix (BTFix)
 
-<p align="center">
-  <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/actions"><img src="https://img.shields.io/badge/tests-95%2F95%20passing-brightgreen?style=flat-square&logo=github-actions" alt="Tests Status"></a>
-  <a href="https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="License MIT"></a>
-  <img src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6?style=flat-square&logo=windows" alt="Platform Windows">
-  <img src="https://img.shields.io/badge/powershell-5.1%20%7C%207%2B-5391FE?style=flat-square&logo=powershell" alt="PowerShell">
-  <img src="https://img.shields.io/badge/dependencies-Zero-success?style=flat-square" alt="Zero Dependencies">
-  <a href="https://saman-ghorayshi.github.io/bluetooth-dongle-fix/"><img src="https://img.shields.io/badge/web%20showcase-live-blueviolet?style=flat-square" alt="Web Showcase"></a>
-</p>
+Diagnose and repair USB Bluetooth adapters that Windows refuses to start (Code 31 / `CM_PROB_FAILED_ADD`), disable robotic Hands-Free audio switching, and inspect Bluetooth battery percentages.
 
-<p align="center">
-  <b>Diagnose, benchmark, and repair USB Bluetooth adapters that Windows refuses to start</b><br>
-  Resolves the classic <b>Code 31 (CM_PROB_FAILED_ADD)</b> conflict, isolates weak motherboard radios, scores hardware with the <b>Adapter Health &amp; Radio Scoring</b> module, enforces <b>Hi-Fi Stereo (Anti-HandsFree)</b>, and monitors real-time <b>GATT/BLE battery percentages</b>.
-</p>
+[Interactive Guide](https://saman-ghorayshi.github.io/bluetooth-dongle-fix/) · [Releases](https://github.com/Saman-ghorayshi/bluetooth-dongle-fix/releases) · [MIT License](LICENSE)
 
 ---
 
-## ⚡ 1-Second Quick Start
+## Quick Start
 
 ### Option A: One-Line Web Installer (Recommended)
 Open **PowerShell** and paste this single command:
@@ -44,7 +34,7 @@ scoop install .\dist\scoop\btfix.json
 
 ---
 
-## 📦 Releases (pinned & hash-verified installs)
+## Releases (pinned & hash-verified installs)
 
 The one-liner always tracks `main`. For a pinned, verifiable install:
 
@@ -64,7 +54,7 @@ irm https://raw.githubusercontent.com/Saman-ghorayshi/bluetooth-dongle-fix/v2.1.
 
 ---
 
-## 🖥️ Modern Native GUI (Zero Dependencies)
+## Native GUI (Zero Dependencies)
 
 BTFix includes a native Fluent dark-mode graphical user interface built on Windows Presentation Framework (WPF XAML) with **zero external packages or runtime installations**.
 
@@ -80,30 +70,30 @@ BTFix includes a native Fluent dark-mode graphical user interface built on Windo
 
 ## Audio, Battery & Hardware Features
 
-### 1. 🛡️ Anti-HandsFree Telephony Hi-Fi Enforcer (`-Mode HandsFree`)
+### 1. Anti-HandsFree Telephony Hi-Fi Enforcer (`-Mode HandsFree`)
 * **The Problem**: Whenever voice communication apps (Discord, Zoom, Microsoft Teams, Slack, game voice chat) start, Windows abruptly downgrades Bluetooth audio from crystal-clear 44.1/48kHz Stereo down to robotic 8kHz/16kHz Mono.
 * **The Cause**: Windows pairs both an A2DP Stereo playback sink and a Hands-Free (HFP/HSP) telephony gateway. Opening a mic recording endpoint forces the headset into low-bitrate HFP telephony mode.
 * **The Fix**: BTFix isolates and disables the virtual Hands-Free telephony node. Your headphones permanently stay locked in pristine A2DP Hi-Fi Stereo while Windows routes microphone input through your laptop mic or external USB mic.
 * **CLI**: `.\BTFix.ps1 -Mode HandsFree -State Disable` (or click **"Anti-HandsFree Hi-Fi"** in the GUI).
 * **Rollback**: `.\BTFix.ps1 -Mode HandsFree -State Enable` restores telephony anytime.
 
-### 2. 🔋 Bluetooth LE & Audio Battery Percentage Inspector (`-Mode Battery`)
+### 2. Bluetooth LE & Audio Battery Percentage Inspector (`-Mode Battery`)
 * **The Problem**: Windows Settings frequently fails to display or update battery percentages for AirPods, Galaxy Buds, Sony WH-1000XM, and wireless game controllers.
 * **The Fix**: Directly queries the Windows Unified Device Property Store for `DEVPKEY_Device_BatteryPercentage` (`{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`) across all paired Bluetooth Classic & LE GATT interfaces.
 * **Visual Telemetry**: Displays terminal battery bar gauges `[████████░░] 80%` and real-time color-coded badges in the GUI.
 * **CLI**: `.\BTFix.ps1 -Mode Battery`
 
-### 3. 🎵 High-Bitrate A2DP Codec Optimizer (`-Mode Codec`)
+### 3. High-Bitrate A2DP Codec Optimizer (`-Mode Codec`)
 * Unlocks Windows 10/11 native AAC and aptX codecs and disables erratic AVRCP Absolute Volume synchronization.
 * **CLI**: `.\BTFix.ps1 -Mode Codec -State Enable`
 
-### 4. 🎮 Esports Low-Latency Controller Mode (`-Mode GameMode`)
+### 4. Esports Low-Latency Controller Mode (`-Mode GameMode`)
 * **The Problem**: PS5 DualSense, Xbox Wireless, and Switch Pro controllers experience sudden 50–150ms input lag spikes during gameplay.
 * **The Cause**: Windows USB Hub Selective Suspend powers down Bluetooth host controllers into low-power D2 states during brief input intervals.
 * **The Fix**: Automatically detects connected gaming controllers, disables USB Selective Suspend across host radios, and enforces continuous polling.
 * **CLI**: `.\BTFix.ps1 -Mode GameMode -State Enable`
 
-### 5. ⚡ Next-Gen Bluetooth LE Audio, LC3 & Auracast (`-Mode LEAudio`)
+### 5. Next-Gen Bluetooth LE Audio, LC3 & Auracast (`-Mode LEAudio`)
 * **The Problem**: Windows 11 supports low-latency, high-fidelity LC3 (Low Complexity Communication Codec) and Auracast broadcast sharing, but often falls back to legacy Classic Audio due to driver offload detection state or hidden registry preference policies.
 * **The Fix**: BTFix inspects OS build capability (22H2 22621+ for unicast LC3, 24H2 26100+ for Auracast), Bluetooth Core 5.2+ Isochronous Channels (ISOC LMP >= 11), hardware offload drivers (`LEAudioCapableAudioDriverDetected`), and configures the policy switch `UserPrefersClassicAudio`.
 * **CLI**:
@@ -112,13 +102,13 @@ BTFix includes a native Fluent dark-mode graphical user interface built on Windo
   * Force Classic Audio fallback: `.\BTFix.ps1 -Mode LEAudio -State Disable`
   * Restore Windows default preference: `.\BTFix.ps1 -Mode LEAudio -State Default`
 
-### 6. 📡 USB 3.0 RF Interference & Port Topology Inspector (`-Mode Topology`)
+### 6. USB 3.0 RF Interference & Port Topology Inspector (`-Mode Topology`)
 * **The Problem**: Bluetooth audio stutters, drops packets, or wireless range collapses to less than 1 meter when moving away from the PC or when USB flash drives / external SSDs transfer files.
 * **The Cause**: USB 3.0/3.1 SuperSpeed (5 Gbps) uses spread-spectrum clocking that directly emits broad-spectrum harmonic radiation into the 2.4 GHz to 2.5 GHz ISM band (2402–2480 MHz), elevating the RF noise floor by up to 20 dB (Intel White Paper #327216-001).
 * **The Fix**: BTFix traverses the PnP device hierarchy (`DEVPKEY_Device_Parent`) to map host controllers (xHCI/EHCI), root hubs (`ROOT_HUB30` vs `ROOT_HUB20`), and intermediate USB tiers. It queries concurrent `USBSTOR*` storage devices sharing the controller, calculates interference risk levels (`Low`, `Medium`, `High`), and provides actionable physical mitigations (move to a black USB 2.0 port or use a shielded USB extension cable &ge; 1 meter).
 * **CLI**: `.\BTFix.ps1 -Mode Topology`
 
-### 7. 🛡️ System Tray Sentry Background Daemon (`-Mode Sentry` / `BTFix-Tray.bat`)
+### 7. System Tray Sentry Background Daemon (`-Mode Sentry` / `BTFix-Tray.bat`)
 * **The Problem**: Bluetooth issues occur dynamically while you work or game: plugging in a dongle creates a Code 31 collision, a peripheral battery dies silently without warning, or high USB 3.0 RF interference degrades audio quality.
 * **The Fix**: BTFix includes a zero-dependency background daemon that sits in your Windows notification area (System Tray). It continuously watches for PnP hardware arrival events to auto-resolve dual-radio conflicts in real-time, monitors GATT peripheral battery percentages with notifications when charge drops below 15%, and provides quick right-click actions for One-Click Repair, Hands-Free isolation, and LE Audio.
 * **Launch**:
@@ -126,18 +116,18 @@ BTFix includes a native Fluent dark-mode graphical user interface built on Windo
   * Or from PowerShell: `.\BTFix.ps1 -Mode Sentry`.
   * Or click **"🛡️ Sentry Tray Mode"** inside the GUI dashboard.
 
-### 8. 📡 Wi-Fi 2.4 GHz Coexistence & Channel Collision Analyzer (`-Mode Coex`)
+### 8. Wi-Fi 2.4 GHz Coexistence & Channel Collision Analyzer (`-Mode Coex`)
 * **The Problem**: Bluetooth audio skips, drops packets, or experiences micro-stutters whenever nearby Wi-Fi network traffic occurs on laptops and desktop PCs.
 * **The Cause**: Bluetooth AFH operates on 79 1-MHz channels from 2402 to 2480 MHz. A single 2.4 GHz Wi-Fi channel occupies 22 MHz (or 40 MHz with channel bonding), colliding with 20 to 41 Bluetooth channels (~25% to 52% of the entire Bluetooth band). Default router Channel 6 is heavily congested worldwide.
 * **The Fix**: BTFix queries active Wi-Fi interfaces via `netsh`, maps active channel bounds against Bluetooth's 79 AFH channels, computes the exact collision percentage, evaluates RF risk (`Low`, `Medium`, `High`), renders an ASCII spectrum allocation chart, and recommends router channel shifts (Ch 1/11 at 20 MHz or 5 GHz isolation).
 * **CLI**: `.\BTFix.ps1 -Mode Coex` (or click **"📡 Wi-Fi Coex"** in GUI).
 
-### 9. 📶 Real-Time Bluetooth RSSI & Link Quality Meter (`-Mode Signal`)
+### 9. Real-Time Bluetooth RSSI & Link Quality Meter (`-Mode Signal`)
 * **The Problem**: Windows provides no native signal strength indicator for paired Bluetooth devices, leaving users guessing why headphones stutter or controllers disconnect.
 * **The Fix**: Inspects physical layer link margin and queries `DEVPKEY_Aep_SignalStrength` (`{A35996AB-11CF-4935-8B61-A6761081ECDF} 6`) from Windows Device Association Framework. Translates RSSI to human ratings (`Excellent` &ge; -55 dBm, `Good`, `Fair`, `Poor`) and renders real-time ASCII meters (`[==========] -50 dBm`) and GUI badges.
 * **CLI**: `.\BTFix.ps1 -Mode Signal` (or `.\BTFix.ps1 -Mode RSSI`).
 
-### 10. 🐧 Dual-Boot Windows/Linux Bluetooth Pairing Key Sync (`-Mode DualBoot`)
+### 10. Dual-Boot Windows/Linux Bluetooth Pairing Key Sync (`-Mode DualBoot`)
 * **The Problem**: In dual-boot setups (Windows + Ubuntu/Debian/Arch/Fedora), pairing Bluetooth headphones, keyboards, or mice in Windows breaks pairing in Linux, and vice versa. Every OS reboot requires un-pairing and re-pairing.
 * **The Cause**: Both operating systems generate distinct 128-bit cryptographic link keys with the peripheral. Pairing in one OS causes the peripheral to overwrite the link key stored in its NVRAM.
 * **The Fix**: BTFix safely reads the cryptographic pairing Link Keys (Classic BR/EDR and BLE LTK/IRK/EDIV) from `HKLM:\SYSTEM\CurrentControlSet\Services\BTHPORT\Parameters\Keys`, converts them to Linux BlueZ format (`/var/lib/bluetooth/[adapter]/[device]/info`), and generates a copy-paste ready `sync-bluez-keys.sh` script. Booting into Linux and running `sudo ./sync-bluez-keys.sh` allows devices to work instantly across both OS without re-pairing!
@@ -145,7 +135,7 @@ BTFix includes a native Fluent dark-mode graphical user interface built on Windo
 
 ---
 
-## 💡 The Real Cause: Why Windows Breaks Your Dongle
+## The Real Cause: Why Windows Breaks Your Dongle
 
 Most guides tell you to *"download a driver"*. **That is almost always wrong.**
 
@@ -183,7 +173,7 @@ To benchmark your adapters in terminal:
   <img src="docs/assets/codec-rf-matrix.svg" alt="Bluetooth RF Antenna Placement & Audio Codec Matrix" width="100%">
 </p>
 
-### 🔬 Real-World Benchmark Case Studies
+### Real-World Benchmark Case Studies
 
 * **Case 1: Modern Laptop with Internal BT 5.2 (LMP 11) — 85 pts (⚡ Strong Candidate)**
   * *Specification*: BT 5.2 supports LE Audio Isochronous Channels (CIS/BIS).
@@ -194,7 +184,7 @@ To benchmark your adapters in terminal:
 
 ---
 
-## 🎧 Tested Peripherals & Silicon Quirks
+## Tested Peripherals & Silicon Quirks
 
 BTFix has been engineered and tested against real-world firmware quirks across 14+ major headphone brands and silicon vendors:
 
@@ -218,7 +208,7 @@ BTFix has been engineered and tested against real-world firmware quirks across 1
 
 ---
 
-## ⌨️ Command Line Interface (CLI)
+## Command Line Interface (CLI)
 
 BTFix offers a full-featured CLI for power users, sysadmins, and automation scripts:
 
@@ -278,7 +268,7 @@ BTFix offers a full-featured CLI for power users, sysadmins, and automation scri
 
 ---
 
-## 🛡️ Safety & Reliability Principles
+## Safety & Reliability Principles
 
 * **Class Guard**: Never touches Wi-Fi, Ethernet, USB hubs, or HID input devices. Only devices with `Class = 'Bluetooth'` are inspected or managed.
 * **100% Reversible**: Every `-Mode Fix` snapshots the exact PnP state *and* the USB power-management values before touching a single device. Running `-Mode Rollback` completely restores the prior configuration.
@@ -287,7 +277,7 @@ BTFix offers a full-featured CLI for power users, sysadmins, and automation scri
 
 ---
 
-## 🧪 Test Suite
+## Test Suite
 
 BTFix includes an automated mock test suite covering all diagnosis states, problem codes, backups, and superiority rankings:
 
@@ -331,7 +321,7 @@ passed: 95   failed: 0
 
 ---
 
-## ❓ Frequently Asked Questions (FAQ)
+## Frequently Asked Questions (FAQ)
 
 <details>
 <summary><b>Why does Device Manager say my Bluetooth driver is from June 21, 2006?</b></summary>
@@ -359,10 +349,10 @@ No! BTFix is not a resident background process and uses 0% CPU and 0 MB of RAM o
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are warmly welcomed! Please check [CONTRIBUTING.md](CONTRIBUTING.md) for details on adding new chipset profiles, test cases, or peripheral workarounds.
 
-## 📄 License
+## License
 
 This project is licensed under the [MIT License](LICENSE).
